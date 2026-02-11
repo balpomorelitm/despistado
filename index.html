@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test: ¿Eres una persona despistada?</title>
+    <style>
+        :root {
+            --bg-color: #e0eff5;
+            --text-color: #333;
+            --accent-color: #2a6f75;
+            --accent-light: #7abcc2;
+            --white: #ffffff;
+            --error: #e74c3c;
+            --success: #27ae60;
+            --warning-bg: #fff3e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--bg-color);
+        }
+
+        /* Header Styles */
+        header {
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--text-color);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            display: inline-block;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #000;
+            color: #fff;
+            padding: 5px 15px;
+            letter-spacing: 5px;
+        }
+
+        .subtitle {
+            font-family: 'Georgia', serif;
+            font-size: 2.5rem;
+            font-style: italic;
+            margin-left: 15px;
+            color: #000;
+        }
+
+        .section-header {
+            background-color: #000;
+            color: #fff;
+            padding: 5px 15px;
+            display: inline-block;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.5rem;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background-color: var(--white);
+            padding: 15px;
+            border-left: 5px solid var(--accent-color);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Tooltip / Gloss Styles */
+        .gloss {
+            border-bottom: 2px dotted var(--accent-color);
+            cursor: help;
+            color: var(--accent-color);
+            font-weight: bold;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .gloss:hover {
+            background-color: #fff59d;
+            color: #000;
+        }
+
+        .gloss::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 10;
+            font-weight: normal;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .gloss:hover::after {
+            opacity: 1;
+        }
+
+        /* Grid Layout for Questions */
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .question-card {
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Options Styling */
+        .options {
+            display: flex;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .option-btn {
+            background: none;
+            border: 2px solid var(--accent-light);
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background-color: var(--accent-light);
+            color: white;
+        }
+
+        .option-btn.selected {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        /* Results Section */
+        .results-section {
+            margin-top: 50px;
+            background-color: var(--white);
+            padding: 30px;
+            border: 2px solid #000;
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .result-box {
+            display: none;
+            padding: 15px;
+            border-left: 4px solid var(--accent-color);
+            margin-top: 10px;
+            background-color: #f9f9f9;
+        }
+
+        .result-box.active {
+            display: block;
+        }
+
+        .calc-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .calc-btn:hover {
+            background-color: #1d4e52;
+        }
+
+        /* --- POST TEST EXERCISES --- */
+        #post-test-exercises {
+            display: none; /* Hidden initially */
+            margin-top: 60px;
+            border-top: 4px dashed var(--accent-light);
+            padding-top: 40px;
+        }
+        
+        #final-section {
+            display: none; /* Hidden until Part C is done */
+            margin-top: 40px;
+            animation: fadeIn 1s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Part B: Word Selection */
+        .word-selector {
+            font-size: 1.1rem;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 2.2;
+            margin-bottom: 20px;
+        }
+
+        .clickable-word {
+            padding: 2px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 2px;
+            transition: background 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .clickable-word:hover {
+            background-color: #e0eff5;
+        }
+
+        .clickable-word.selected {
+            background-color: var(--accent-light);
+            color: white;
+        }
+
+        .clickable-word.correct {
+            background-color: var(--success) !important;
+            color: white !important;
+        }
+
+        .clickable-word.wrong {
+            background-color: var(--error) !important;
+            color: white !important;
+        }
+
+        /* Part C: Table */
+        .verb-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-bottom: 20px;
+        }
+
+        .verb-table th, .verb-table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .verb-table th {
+            background-color: #ffe0b2;
+            color: #333;
+            text-align: center;
+        }
+        
+        .sub-header {
+            font-size: 0.8rem;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .table-input {
+            width: 50%;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+        
+        .table-input.wrong-input {
+            border-color: var(--error);
+            background-color: #fadbd8;
+        }
+
+        .table-input.correct-input {
+            border-color: var(--success);
+            background-color: #d5f5e3;
+        }
+
+        .rule-box {
+            background-color: var(--warning-bg);
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .inline-input {
+            border: none;
+            border-bottom: 2px solid #333;
+            background: transparent;
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        /* Grammar Section Styles */
+        .grammar-card {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            border-top: 5px solid var(--accent-color);
+        }
+        
+        .grammar-card h3 {
+            color: var(--accent-color);
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .grammar-example {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border-left: 4px solid var(--accent-light);
+            margin: 15px 0;
+            font-style: italic;
+        }
+
+        .grammar-block {
+            margin-bottom: 20px;
+        }
+        
+        .grammar-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .grammar-table td, .grammar-table th {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .grammar-table th {
+            background-color: #eee;
+            text-align: left;
+        }
+
+        .warning-note {
+            background-color: #fff8e1;
+            padding: 10px;
+            border: 1px solid #ffe0b2;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        
+        .highlight-box {
+            background-color: #e0f2f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        /* Part D: Custom Questions */
+        .custom-card {
+            background: white;
+            padding: 15px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--accent-light);
+            border-radius: 4px;
+            font-family: inherit;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .check-btn {
+            background-color: #333;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+        
+        .check-btn:hover {
+            background-color: #555;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>[TEST]</h1>
+        <span class="subtitle">¿Eres una persona despistada?</span>
+    </header>
+
+    <!-- PART A -->
+    <div id="part-a">
+        <div class="section-header">A. TEST</div>
+        <div class="instructions">
+            <strong>Instructions for the interviewer:</strong><br>
+            1. Work in pairs. You are going to interview your partner.<br>
+            2. Ask the questions aloud. Use the <em>Pretérito Perfecto</em>.<br>
+            3. Hover over the <span class="gloss" data-tooltip="words in a different color">green words</span> if you need help.<br>
+            4. Mark your partner's answers (A, B, or C).
+        </div>
+
+        <div class="questions-grid">
+            <!-- Question 1 -->
+            <div class="question-card">
+                <div class="question-text">1. 👕 ¿Te has puesto la <span class="gloss" data-tooltip="clothes inside out">ropa del revés</span> o has salido en <span class="gloss" data-tooltip="slippers">zapatillas de casa</span>?</div>
+                <div class="options" id="q1">
+                    <button class="option-btn" onclick="selectOption(1, 'A')">A. Muchas veces</button>
+                    <button class="option-btn" onclick="selectOption(1, 'B')">B. A veces</button>
+                    <button class="option-btn" onclick="selectOption(1, 'C')">C. Nunca</button>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-card">
+                <div class="question-text">2. 📚 ¿Has <span class="gloss" data-tooltip="forgotten">olvidado</span> los libros o el ordenador para la clase?</div>
+                <div class="options" id="q2">
+                    <button class="option-btn" onclick="selectOption(2, 'A')">A. Muchas veces</button>
+                    <button class="option-btn" onclick="selectOption(2, 'B')">B. A veces</button>
+                    <button class="option-btn" onclick="selectOption(2, 'C')">C. Nunca</button>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-card">
+                <div class="question-text">3. 🍳 ¿Has <span class="gloss" data-tooltip="burnt">quemado</span> la comida o la cena?</div>
+                <div class="options" id="q3">
+                    <button class="option-btn" onclick="selectOption(3, 'A')">A. Muchas veces</button>
+                    <button class="option-btn" onclick="selectOption(3, 'B')">B. A veces</button>
+                    <button class="option-btn" onclick="selectOption(3, 'C')">C. Nunca</button>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="question-card">
+                <div class="question-text">4. ☂️ ¿Has <span class="gloss" data-tooltip="left (participle)">dejado</span> el <span class="gloss" data-tooltip="coat">abrigo</span> o el paraguas en la cafetería o en clase?</div>
+                <div class="options" id="q4">
+                    <button class="option-btn" onclick="selectOption(4, 'A')">A. Muchas veces</button>
+                    <button class="option-btn" onclick="selectOption(4, 'B')">B. A veces</button>
+                    <button class="option-btn" onclick="selectOption(4, 'C')">C. Nunca</button>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="question-card">
+                <div class="question-text">5. 🚌 ¿Has perdido el autobús o el tren por un error de hora?</div>
+                <div class="options" id="q5">
+                    <button class="option-btn" onclick="selectOption(5, 'A')">A. Muchas veces</button>
+                    <button class="option-btn" onclick="selectOption(5, 'B')">B. A veces</button>
+                    <button class="option-btn" onclick="selectOption(5, 'C')">C. Nunca</button>
+                </div>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="question-card">
+                <div class="question-text">6. 📅 ¿Has <span class="gloss" data-tooltip="forgotten">olvidado</span> <span class="gloss" data-tooltip="ever">alguna vez</span> una <span class="gloss" data-tooltip="appointment/date">cita</span> con tus amigos?</div>
+                <div class="options" id="q6">
+                    <button class="option-btn" onclick="selectOption(6, 'A')">A. Muchas veces</button>
+                    <button class="option-btn" onclick="selectOption(6, 'B')">B. A veces</button>
+                    <button class="option-btn" onclick="selectOption(6, 'C')">C. Nunca</button>
+                </div>
+            </div>
+
+            <!-- Question 7 -->
+            <div class="question-card">
+                <div class="question-text">7. 👋 ¿Has <span class="gloss" data-tooltip="seen (participle)">visto</span> <span class="gloss" data-tooltip="ever">alguna vez</span> a un amigo por la calle y no lo has <span class="gloss" data-tooltip="greeted">saludado</span>?</div>
+                <div class="options" id="q7">
+                    <button class="option-btn" onclick="selectOption(7, 'A')">A. Muchas veces</button>
+                    <button class="option-btn" onclick="selectOption(7, 'B')">B. A veces</button>
+                    <button class="option-btn" onclick="selectOption(7, 'C')">C. Nunca</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="calc-btn" onclick="calculateResult()">Calculate Result & Unlock Exercises</button>
+
+        <div class="results-section">
+            <h3 style="margin-top:0;">RESULTS / RESULTADOS</h3>
+            <div id="resultA" class="result-box">
+                <p>🇬🇧 <strong>Mostly A:</strong> You are very absent-minded! You need to use a planner or set alarms on your phone so you don't forget things.</p>
+                <hr style="border-top: 1px dashed #ccc;">
+                <p>🇪🇸 <strong>Mayoría A:</strong> ¡Eres muy despistado/a! Necesitas usar una agenda o poner alarmas en tu móvil para no olvidar nada.</p>
+            </div>
+            <div id="resultB" class="result-box">
+                <p>🇬🇧 <strong>Mostly B:</strong> You are a normal person. Sometimes you forget things, but usually, you are careful.</p>
+                <hr style="border-top: 1px dashed #ccc;">
+                <p>🇪🇸 <strong>Mayoría B:</strong> Eres una persona normal. A veces te olvidas de las cosas, pero normalmente tienes cuidado.</p>
+            </div>
+            <div id="resultC" class="result-box">
+                <p>🇬🇧 <strong>Mostly C:</strong> Congratulations! You are a very attentive person and you focus well on everything you do.</p>
+                <hr style="border-top: 1px dashed #ccc;">
+                <p>🇪🇸 <strong>Mayoría C:</strong> ¡Felicidades! Eres una persona muy atenta y te concentras muy bien en todo lo que haces.</p>
+            </div>
+            <div id="resultNone" class="result-box" style="display:block; border:none; color: #666; background:none; padding:0;">
+                <em>Select answers above to see the result.</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- POST TEST EXERCISES (Initially Hidden) -->
+    <div id="post-test-exercises">
+        
+        <!-- PART B -->
+        <div class="section-header">B. GRAMMAR: PRETERITO PERFECTO</div>
+        <div class="instructions">
+            <strong>Instructions:</strong> Click on ALL the words that form the <em>Pretérito Perfecto</em> (verbs and pronouns like "te" or "se").
+        </div>
+
+        <div class="word-selector" id="grammar-exercise">
+            <!-- Sentences are generated by JS to handle spans easily -->
+        </div>
+        <button class="check-btn" onclick="checkPartB()">Check Grammar</button>
+        <div id="feedback-b" style="margin-top:10px; font-weight:bold;"></div>
+
+        <!-- PART C -->
+        <div class="section-header">C. VERB TABLE</div>
+        <div class="instructions">
+            <strong>Instructions:</strong> Fill in the table. You can write the verbs in any order within their column.
+        </div>
+
+        <table class="verb-table">
+            <thead>
+                <tr>
+                    <th width="33%">PARTICIPIO: -ADO (Regular)</th>
+                    <th width="33%">PARTICIPIO: -IDO (Regular)</th>
+                    <th width="33%">OTROS (Irregular)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="col-ado">
+                        <div class="sub-header"><span>Infinitive</span><span>Participle</span></div>
+                        <!-- Group ADO -->
+                        <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 1" data-group="ado-inf">
+                            <input type="text" class="table-input" placeholder="Participle 1" data-group="ado-part">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 2" data-group="ado-inf">
+                            <input type="text" class="table-input" placeholder="Participle 2" data-group="ado-part">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 3" data-group="ado-inf">
+                            <input type="text" class="table-input" placeholder="Participle 3" data-group="ado-part">
+                        </div>
+                         <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 4" data-group="ado-inf">
+                            <input type="text" class="table-input" placeholder="Participle 4" data-group="ado-part">
+                        </div>
+                    </td>
+                    <td id="col-ido">
+                         <div class="sub-header"><span>Infinitive</span><span>Participle</span></div>
+                        <!-- Group IDO -->
+                        <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 1" data-group="ido-inf">
+                            <input type="text" class="table-input" placeholder="Participle 1" data-group="ido-part">
+                        </div>
+                         <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 2" data-group="ido-inf">
+                            <input type="text" class="table-input" placeholder="Participle 2" data-group="ido-part">
+                        </div>
+                    </td>
+                    <td id="col-irr">
+                         <div class="sub-header"><span>Infinitive</span><span>Participle</span></div>
+                         <!-- Group Irregular -->
+                         <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 1" data-group="irr-inf">
+                            <input type="text" class="table-input" placeholder="Participle 1" data-group="irr-part">
+                        </div>
+                         <div class="input-group">
+                            <input type="text" class="table-input" placeholder="Infinitive 2" data-group="irr-inf">
+                            <input type="text" class="table-input" placeholder="Participle 2" data-group="irr-part">
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="rule-box">
+            <h4>PARTICIPIOS REGULARES</h4>
+            <p>Los infinitivos que terminan en <strong>-ar</strong> forman el participio con la terminación <input type="text" class="inline-input" data-rule="ado"> (ej: hablar → hablado).</p>
+            <p>Los infinitivos que terminan en <strong>-er</strong> forman el participio con la terminación <input type="text" class="inline-input" data-rule="ido"> (ej: comer → comido).</p>
+            <p>Los infinitivos que terminan en <strong>-ir</strong> forman el participio con la terminación <input type="text" class="inline-input" data-rule="ido"> (ej: vivir → vivido).</p>
+        </div>
+        <button class="check-btn" onclick="checkPartC()">Check Table & Rules</button>
+
+    </div>
+
+    <!-- FINAL SECTION (GRAMMAR & PART D) - Initially Hidden -->
+    <div id="final-section">
+        
+        <div class="grammar-card">
+            <h3>GRAMMAR EXPLANATION: PRETERITO PERFECTO</h3>
+            
+            <div class="grammar-block">
+                <h4>1. ¿Cuándo se usa? (When do we use it?)</h4>
+                <p>We use the <strong>Pretérito Perfecto</strong> in two main situations:</p>
+                <ul>
+                    <li>
+                        <strong>Past experiences in your life</strong> (without saying <em>when</em>).<br>
+                        <em>We are interested in the experience, not the date.</em><br>
+                        <span style="color:var(--accent-color)">Example:</span> <strong>He viajado</strong> por todo el mundo. (I have travelled around the world.)
+                    </li>
+                    <li style="margin-top:10px;">
+                        <strong>Recent past actions</strong> connected to the present.<br>
+                        <em>We use words like "hoy", "esta semana", "este mes".</em><br>
+                        <span style="color:var(--accent-color)">Example:</span> <strong>He desayunado</strong> muy bien hoy. (I have had a good breakfast today.)
+                    </li>
+                </ul>
+            </div>
+
+            <div class="grammar-block">
+                <h4>2. Structure: Haber + Participio</h4>
+                <table class="grammar-table">
+                    <tr>
+                        <th colspan="2">Present Tense of <em>Haber</em></th>
+                        <th>+ Past Participle</th>
+                    </tr>
+                    <tr>
+                        <td>(yo)</td>
+                        <td><strong>he</strong></td>
+                        <td rowspan="6" style="vertical-align:middle; text-align:center; background-color:#f9f9f9; font-weight:bold;">
+                            estado<br>tenido<br>vivido
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>(tú)</td>
+                        <td><strong>has</strong></td>
+                    </tr>
+                    <tr>
+                        <td>(él/ella/usted)</td>
+                        <td><strong>ha</strong></td>
+                    </tr>
+                    <tr>
+                        <td>(nosotros/as)</td>
+                        <td><strong>hemos</strong></td>
+                    </tr>
+                    <tr>
+                        <td>(vosotros/as)</td>
+                        <td><strong>habéis</strong></td>
+                    </tr>
+                    <tr>
+                        <td>(ellos/ellas/ustedes)</td>
+                        <td><strong>han</strong></td>
+                    </tr>
+                </table>
+
+                <div class="warning-note">
+                    ⚠️ <strong>For pronominal verbs:</strong> The pronoun goes <strong>in front</strong> of the verb <em>haber</em>.<br>
+                    Example: <em>Me he levantado. / Se ha vestido.</em>
+                </div>
+            </div>
+
+            <div class="grammar-block">
+                <h4>3. The Magic Question: ¿Alguna vez...?</h4>
+                <div class="highlight-box">
+                    <strong>Alguna vez</strong> = <em>Ever</em>
+                </div>
+                <p>We use this expression to ask about life experiences.</p>
+                <p><strong>Q: ¿Has estado <span style="color:var(--accent-color)">alguna vez</span> en América Latina?</strong><br>
+                (Have you <em>ever</em> been to Latin America?)</p>
+                
+                <p><strong>Possible Answers:</strong></p>
+                <ul style="list-style-type: none; padding-left: 0;">
+                    <li>✅ Sí, <strong>una vez</strong>. (Yes, once.)</li>
+                    <li>✅ Sí, <strong>dos veces</strong> / <strong>muchas veces</strong>. (Yes, twice / many times.)</li>
+                    <li>❌ No, <strong>nunca</strong>. (No, never.)</li>
+                </ul>
+                <p><em>Note: "Nunca" is often used with "no" (No, no he estado nunca / No, nunca he estado).</em></p>
+            </div>
+
+            <div class="grammar-block">
+                <h4>4. The Past Participle (Participio)</h4>
+                <table class="grammar-table">
+                    <tr>
+                        <th>Verbs ending in -AR</th>
+                        <td><strong>-ADO</strong></td>
+                        <td>viaj<strong>ado</strong>, estudi<strong>ado</strong>, habl<strong>ado</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Verbs ending in -ER / -IR</th>
+                        <td><strong>-IDO</strong></td>
+                        <td>conoc<strong>ido</strong>, ten<strong>ido</strong>, viv<strong>ido</strong>, com<strong>ido</strong></td>
+                    </tr>
+                    <tr>
+                        <th style="color:var(--error)">Irregular Verbs</th>
+                        <td><strong>Memorize these!</strong></td>
+                        <td>
+                            hacer → <strong>hecho</strong><br>
+                            decir → <strong>dicho</strong><br>
+                            escribir → <strong>escrito</strong><br>
+                            poner → <strong>puesto</strong><br>
+                            ver → <strong>visto</strong><br>
+                            volver → <strong>vuelto</strong><br>
+                            romper → <strong>roto</strong>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- PART D -->
+        <div class="section-header">D. YOUR TURN</div>
+        <div class="instructions">
+            <strong>Instructions:</strong> In pairs, write two more questions for the test in Section A. Use the same format.
+        </div>
+
+        <div class="questions-grid">
+            <div class="custom-card">
+                <label><strong>New Question 1:</strong></label>
+                <textarea rows="3" placeholder="Example: ¿Alguna vez has perdido las llaves de casa?"></textarea>
+                <div class="options">
+                    <span style="border: 2px solid #ccc; padding:5px;">A. Muchas veces</span>
+                    <span style="border: 2px solid #ccc; padding:5px;">B. A veces</span>
+                    <span style="border: 2px solid #ccc; padding:5px;">C. Nunca</span>
+                </div>
+            </div>
+            <div class="custom-card">
+                <label><strong>New Question 2:</strong></label>
+                <textarea rows="3" placeholder="Write your question here..."></textarea>
+                <div class="options">
+                    <span style="border: 2px solid #ccc; padding:5px;">A. Muchas veces</span>
+                    <span style="border: 2px solid #ccc; padding:5px;">B. A veces</span>
+                    <span style="border: 2px solid #ccc; padding:5px;">C. Nunca</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    let answers = { A: 0, B: 0, C: 0 };
+    let selections = {};
+
+    function selectOption(questionNum, option) {
+        const parent = document.getElementById('q' + questionNum);
+        const buttons = parent.getElementsByClassName('option-btn');
+        for (let btn of buttons) {
+            btn.classList.remove('selected');
+            if (btn.innerText.startsWith(option)) {
+                btn.classList.add('selected');
+            }
+        }
+        selections[questionNum] = option;
+    }
+
+    function calculateResult() {
+        answers = { A: 0, B: 0, C: 0 };
+        let totalAnswered = 0;
+        for (let key in selections) {
+            answers[selections[key]]++;
+            totalAnswered++;
+        }
+
+        if (totalAnswered < 7) {
+            alert("Please answer all questions before calculating the result.");
+            return;
+        }
+
+        document.getElementById('resultNone').style.display = 'none';
+        document.getElementById('resultA').classList.remove('active');
+        document.getElementById('resultB').classList.remove('active');
+        document.getElementById('resultC').classList.remove('active');
+
+        let max = 0;
+        let winner = '';
+        if (answers.A > max) { max = answers.A; winner = 'A'; }
+        if (answers.B > max) { max = answers.B; winner = 'B'; }
+        if (answers.C > max) { max = answers.C; winner = 'C'; }
+        if (answers.A === answers.B && answers.A > answers.C) winner = 'B'; 
+        if (answers.B === answers.C && answers.B > answers.A) winner = 'B';
+
+        document.getElementById('result' + winner).classList.add('active');
+        document.querySelector('.results-section').scrollIntoView({behavior: 'smooth'});
+
+        // UNLOCK NEXT SECTIONS (Part B & C)
+        document.getElementById('post-test-exercises').style.display = 'block';
+    }
+
+    // --- PART B LOGIC ---
+    // Full sentences from Part A
+    const sentences = [
+        "¿Te has puesto la ropa del revés o has salido en zapatillas de casa?",
+        "¿Has olvidado los libros o el ordenador para la clase?",
+        "¿Has quemado la comida o la cena?",
+        "¿Has dejado el abrigo o el paraguas en la cafetería o en clase?",
+        "¿Has perdido el autobús o el tren por un error de hora?",
+        "¿Has olvidado alguna vez una cita con tus amigos?",
+        "¿Has visto alguna vez a un amigo por la calle y no lo has saludado?"
+    ];
+
+    // Indices updated for full sentences
+    // Note: punctuation attached to words is handled by split, but logic remains by word index
+    const correctIndices = [
+        [0, 1, 2, 8, 9], // Te(0) has(1) puesto(2) ... has(8) salido(9)
+        [0, 1],          // Has(0) olvidado(1)
+        [0, 1],          // Has(0) quemado(1)
+        [0, 1],          // Has(0) dejado(1)
+        [0, 1],          // Has(0) perdido(1)
+        [0, 1],          // Has(0) olvidado(1)
+        [0, 1, 13, 14]   // Has(0) visto(1) ... has(13) saludado(14) [EXCLUDING 'lo' and 'no']
+    ];
+
+    function initPartB() {
+        const container = document.getElementById('grammar-exercise');
+        container.innerHTML = '';
+        
+        sentences.forEach((sentence, sIdx) => {
+            const div = document.createElement('div');
+            div.style.marginBottom = "10px";
+            
+            const words = sentence.split(' ');
+            
+            words.forEach((word, wIdx) => {
+                const span = document.createElement('span');
+                span.innerText = word + ' ';
+                span.className = 'clickable-word';
+                span.dataset.sIdx = sIdx;
+                span.dataset.wIdx = wIdx;
+                span.onclick = function() {
+                    this.classList.toggle('selected');
+                };
+                div.appendChild(span);
+            });
+            container.appendChild(div);
+        });
+    }
+
+    function checkPartB() {
+        const words = document.querySelectorAll('.clickable-word');
+        let mistakes = 0;
+        
+        words.forEach(word => {
+            const sIdx = parseInt(word.dataset.sIdx);
+            const wIdx = parseInt(word.dataset.wIdx);
+            const isSelected = word.classList.contains('selected');
+            const isCorrect = correctIndices[sIdx].includes(wIdx);
+
+            word.classList.remove('correct', 'wrong');
+
+            if (isSelected) {
+                if (isCorrect) {
+                    word.classList.add('correct');
+                } else {
+                    word.classList.add('wrong');
+                    mistakes++;
+                }
+            }
+        });
+        
+        const feedback = document.getElementById('feedback-b');
+        if (mistakes === 0 && document.querySelectorAll('.clickable-word.selected').length > 0) {
+             let totalNeeded = 0;
+             correctIndices.forEach(arr => totalNeeded += arr.length);
+             let totalFound = document.querySelectorAll('.clickable-word.correct').length;
+             
+             if(totalFound === totalNeeded) {
+                 feedback.innerText = "Excellent! You found all the verbs.";
+                 feedback.style.color = "var(--success)";
+             } else {
+                 feedback.innerText = "Good, but you are missing some verbs.";
+                 feedback.style.color = "#e67e22";
+             }
+        } else {
+            feedback.innerText = "Some selections are incorrect. Try again.";
+            feedback.style.color = "var(--error)";
+        }
+    }
+
+    // --- PART C LOGIC (Order Independent) ---
+    // Correct pairs (normalized to lowercase)
+    const validPairs = {
+        ado: [
+            "olvidar|olvidado",
+            "quemar|quemado",
+            "dejar|dejado",
+            "saludar|saludado"
+        ],
+        ido: [
+            "salir|salido",
+            "perder|perdido"
+        ],
+        irr: [
+            "poner|puesto",
+            "ver|visto"
+        ]
+    };
+
+    function checkPartC() {
+        // Function to check a column
+        function checkColumn(colId, validSet) {
+            const col = document.getElementById(colId);
+            const groups = col.getElementsByClassName('input-group');
+            
+            // Create list of user pairs
+            let userPairs = [];
+            
+            for(let group of groups) {
+                const inputs = group.getElementsByTagName('input');
+                const inf = inputs[0].value.toLowerCase().trim();
+                const part = inputs[1].value.toLowerCase().trim();
+                
+                // Clear styles
+                inputs[0].classList.remove('correct-input', 'wrong-input');
+                inputs[1].classList.remove('correct-input', 'wrong-input');
+                
+                if(inf === "" || part === "") continue;
+                
+                const pairStr = inf + "|" + part;
+                const isValid = validSet.includes(pairStr);
+                
+                if(isValid) {
+                    inputs[0].classList.add('correct-input');
+                    inputs[1].classList.add('correct-input');
+                } else {
+                    inputs[0].classList.add('wrong-input');
+                    inputs[1].classList.add('wrong-input');
+                }
+            }
+        }
+
+        checkColumn('col-ado', validPairs.ado);
+        checkColumn('col-ido', validPairs.ido);
+        checkColumn('col-irr', validPairs.irr);
+
+        // Check Rules (Allow with or without hyphen)
+        const ruleInputs = document.querySelectorAll('.inline-input');
+        ruleInputs.forEach(input => {
+            input.style.borderColor = "#333";
+            input.style.color = "var(--accent-color)";
+            
+            if(input.value.trim() !== "") {
+                const val = input.value.toLowerCase().trim().replace(/-/g, ''); // remove hyphens for checking
+                const correctRule = input.dataset.rule.replace(/-/g, ''); // standardize
+                
+                if(val === correctRule) {
+                    input.style.color = "var(--success)";
+                    input.style.borderColor = "var(--success)";
+                } else {
+                    input.style.color = "var(--error)";
+                    input.style.borderColor = "var(--error)";
+                }
+            }
+        });
+        
+        // UNLOCK FINAL SECTION (Grammar & Part D)
+        const finalSection = document.getElementById('final-section');
+        if (finalSection.style.display !== 'block') {
+             finalSection.style.display = 'block';
+             finalSection.scrollIntoView({behavior: 'smooth'});
+        }
+    }
+
+    // Initialize
+    initPartB();
+
+</script>
+
+</body>
+</html>
